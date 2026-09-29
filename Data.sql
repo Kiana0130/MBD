@@ -39,6 +39,7 @@ create table reading_list (
 	Novel_id int,
 	Last_chapter int,
 	Status enum ('Dibaca', 'Selesai baca'),
+	UNIQUE (Pembaca_id, Novel_id),
 	foreign key (Pembaca_id) references user (id),
 	foreign key (Novel_id) references novel(id),
 	foreign key (Last_chapter) references chapter(id)
@@ -51,8 +52,10 @@ create table rating_ulasan (
 	Rating int,
 	Ulasan text,
 	Create_at datetime default CURRENT_TIMESTAMP(),
+	
 	foreign key (Pembaca_id) references user (id),
-	foreign key (Novel_id) references novel(id)
+	foreign key (Novel_id) references novel(id),
+	CONSTRAINT chk_rating CHECK (Rating BETWEEN 1 AND 5)
 );
 
 
@@ -73,47 +76,12 @@ INSERT INTO chapter (Novel_id, Nomor_Chapter, Judul, Isi) VALUES
 (2, 1, 'Lokasi One Piece', 'Chapter dibuka dengan kakek kakek berkumis bulan itu meneriakkan bahwa one piece itu nyata.....');
 
 INSERT INTO reading_list (Pembaca_id, Novel_id, Last_chapter, Status) VALUES 
-(4, 1, 2, 'Dibaca'),
-(5, 1, 2, 'Selesai baca');
+(4, 3, 2, 'Dibaca'),
+(5, 4, 2, 'Selesai baca');
 
 INSERT INTO rating_ulasan (Pembaca_id, Novel_id, Rating, Ulasan) VALUES 
-(4, 1, 5, 'Ceritanya bagus karena ada my bini guweh!'),
-(5, 1, 4, 'Bagus, tapi kurang menampilkan my bini guweh.');
+(4, 3, 5, 'Ceritanya bagus karena ada my bini guweh!'),
+(5, 3, 4, 'Bagus, tapi kurang menampilkan my bini guweh.'),
+(5, 4, 3, 'Sedih karena ada yang jadi donat.');
 
 
-CREATE PROCEDURE Tambah_Novel_Baru(
-	IN p_penulis_id INT,
-	IN p_judul VARCHAR(100),
-	IN p_sinopsis TEXT,
-	IN p_genre VARCHAR(50)
-)
-BEGIN
-	INSERT INTO novel (penulis_id, Judul, Sinopsis, Genre, Status, Progress_Status) 
-	VALUES (p_penulis_id, p_judul, p_sinopsis, p_genre, 'Pending', 'On-going');
-end
-CALL Tambah_Novel_Baru(2, 'Pulang', 'Kisah tentang perjalanan menemukan tujuan hidup.', 'Aksi');
-
-
-create function Total_Chapter(id_Novel int) returns int reads sql data
-begin 
-	declare jumlah int;
-	select count(*) into jumlah from chapter
-	where Novel_id = id_Novel;
-	return jumlah;
-end
-SELECT Judul, Total_Chapter(id) AS Total_Chapter_Saat_Ini FROM novel;
-
-create procedure persetujuan_admin (
-	in P_admin_id int,
-	in P_novel_id int
-)
-begin
-	update novel
-	set status = 'Disetujui',
-		approved_by = p_admin_id
-	where id = p_novel_id;
-end
-CALL persetujuan_admin(1, 2);
-SELECT * FROM novel WHERE id = 2;
-SELECT * FROM novel WHERE status = 'Disetujui';
-SELECT * FROM novel WHERE Status = 'Pending';
