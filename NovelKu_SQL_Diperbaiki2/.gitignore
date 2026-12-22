@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.env
+.env.test
+node_modules/
+api/node_modules/
+api/.env
+api/.env.test
+api/artifacts/.mysql-container.env
+api/artifacts/container.json
